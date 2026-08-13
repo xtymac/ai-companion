@@ -1,0 +1,58 @@
+# llama-swap configuration
+#
+# ---------------------------------------------------------------------------
+# EDIT THESE PATHS. This is the one file that cannot resolve paths relative to
+# itself -- llama-swap execs the command verbatim. D:/ai/s2s is the documented
+# default from tutorial.md; change both paths below if you installed elsewhere.
+# Forward slashes work fine on Windows here.
+# ---------------------------------------------------------------------------
+#
+# Ports:
+#   llama-swap   listens on 8090  <- the pipeline connects here
+#   llama-server listens on 8081  <- started BY llama-swap, do not run it yourself
+#
+# 8090 rather than 8080 on purpose: NVIDIA Broadcast squats 8080, and it stays
+# resident in the tray after you close its window. If /v1/models returns an
+# HTML 404 instead of JSON, something else owns the port.
+#
+# ---------------------------------------------------------------------------
+# The model key below ("qwen3-8b-q5") must match EXACTLY in three places:
+#   1. here, as the key under models:
+#   2. mods/characters.json -> llm_model
+#   3. the pipeline's --model_name flag (run.ps1 takes it from #2)
+#
+# A mismatch produces "the transcript appears but she never replies" WHILE curl
+# to llama-swap still works perfectly. It is a genuinely confusing failure and
+# it costs an hour if you do not know to look for it.
+# ---------------------------------------------------------------------------
+
+# First GGUF load takes 10-30 s. A short health-check timeout reads that as a
+# failed start and kills the server underneath you.
+healthCheckTimeout: 120
+
+models:
+  qwen3-8b-q5:
+    cmd: >
+      D:/ai/s2s/llama/llama-server.exe
+      -m D:/ai/s2s/models/Qwen3-8B-Q5_K_M.gguf
+      --port 8081
+      -ngl 99
+      -c 4096
+      --flash-attn on
+      --host 127.0.0.1
+    proxy: "http://127.0.0.1:8081"
+    checkEndpoint: /health
+
+    # 0 = never unload. Keeps the model resident so latency measurements are not
+    # polluted by cold starts. A cold start costs ~3.5 s on this build.
+    ttl: 0
+
+# Notes on the flags above:
+#
+#   -ngl 99        offload every layer to the GPU. Lowering this directly harms
+#                  the latency you are trying to measure -- it is the last
+#                  resort on the VRAM ladder, not the first.
+#   -c 4096        context. Not a downgrade from 8192: replies are capped at two
+#                  sentences, so 4K was always more than enough, and the smaller
+#                  KV cache saves 0.5-1 GB.
+#   --flash-attn on  build b10331 wants an explicit on/off/auto.
