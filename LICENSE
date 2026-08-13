@@ -19,22 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----------------------------------------------------------------------------
-SCOPE OF THIS LICENSE
-
-The MIT license above covers only the original code and documentation in this
-repository: the PowerShell launchers, voice_registry.py, measure.py,
-characters.json, the tutorial, and the notes.
-
-It does NOT cover, and this repository does not redistribute:
-
-  * The original Chinese tutorial by 零度解说 (freedidi.com), which inspired
-    this build. The tutorial in this repository is an independently written
-    English document based on a working build, not a translation.
-  * huggingface/speech-to-speech, and its dependencies.
-  * Qwen3-8B and Qwen3-TTS model weights (Apache 2.0, Alibaba).
-  * llama.cpp, llama-swap, Whisper, Silero VAD, Smart Turn v3.2.
-
-Each of those carries its own license. See the ATTRIBUTION section of
-README.md.

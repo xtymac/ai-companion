@@ -115,6 +115,7 @@ this repository. More detail in [`voices/README.md`](voices/README.md).
 | [`notes/build-decisions.md`](notes/build-decisions.md) | Every divergence from older tutorials, with evidence |
 | [`notes/measurements.md`](notes/measurements.md) | VRAM and latency data |
 | `LICENSE` | MIT, for the code in this repo |
+| [`NOTICE.md`](NOTICE.md) | Exactly what the license does and does not cover |
 
 Not in git, by design: model weights, the `.venv`, llama.cpp binaries, reference
 audio, recordings, and logs. See `.gitignore`.
@@ -202,10 +203,11 @@ Standing on:
 | [pipecat-ai/smart-turn-v3](https://huggingface.co/pipecat-ai/smart-turn-v3) | Learned turn detection |
 
 Each carries its own license. The MIT license here covers only the original code
-and documentation in this repository — see `LICENSE` for the exact scope.
+and documentation in this repository — see [`NOTICE.md`](NOTICE.md) for the exact
+scope, including which model weights are governed by whom.
 
 ---
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](LICENSE), and [`NOTICE.md`](NOTICE.md) for what it covers.
