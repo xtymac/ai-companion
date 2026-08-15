@@ -82,6 +82,10 @@ baseline.
 It was not the recorder alone: it pulled in a camera-beauty plugin (3 processes)
 and NVIDIA Broadcast (2). Both are optional.
 
+> ⚠️ **Superseded by Run 5.** Attributing 3066 MiB to "the recorder" was wrong.
+> Re-measured against a purpose-built capture scene, the same recorder costs
+> **183–281 MiB**. The 3 GiB was entirely the optional plugins.
+
 **It fit with 380 MiB to spare, and synthesis succeeded at that margin.**
 Inference-time activations did fit, contrary to the concern raised beforehand.
 This is the tightest the build has run and it did not OOM.
@@ -96,6 +100,116 @@ This is the tightest the build has run and it did not OOM.
 | **Full pipeline, warmed up** | **15593** | **385** |
 
 Consistent with Run 3 to within ~100 MiB.
+
+### Run 5 — recording session
+
+Reopened after a break. Idle floor had regressed from 2342 MiB to **7752 MiB**
+with nothing loaded — worse than any earlier run.
+
+The cause was a **virtual monitor created by remote-desktop software**, compositing
+a 7680×2950 surface on top of the real 5120×2160 display: 33.7 MP total, against
+the 4.1 MP that Run 2 established as workable.
+
+| Action | Freed |
+|---|---|
+| Kill an idle local inference server | 17 MiB |
+| **Stop the remote-desktop service** | **0 MiB** |
+| **Disable the virtual monitor's display device** | **4270 MiB** |
+| Kill a stale pipeline on the system Python instead of the venv | 1792 MiB |
+
+**Quitting the application freed nothing. Disabling its display device freed
+4.2 GiB.** The service and the virtual monitor are independent — the device
+survives the service exiting, so "close the app" is not the fix.
+
+Third consecutive result in the same direction: **process hygiene returns tens of
+MiB, display topology returns thousands** (107 and 17 MiB, versus 3379 and 4270).
+
+Disabling a display device needs an elevated shell. So does changing a service's
+start type — and a suppressed error on that call fails *silently*, which is worth
+knowing before you trust a script that claims to have done it.
+
+#### The 3066 MiB in Run 3 was not the recorder
+
+Re-measured with a capture scene built for this purpose:
+
+| Scene | Recording cost |
+|---|---|
+| Original — 3 camera-beauty sources (pull 3 plugin processes + NVIDIA Broadcast ×2) | 3066 MiB |
+| Purpose-built — display capture + 2 audio captures, 3840×2160 @ 60 canvas | 689 MiB |
+| **Same, 2560×1600 @ 30 canvas** | **183–281 MiB** |
+
+**The recorder itself costs ~50 MiB idle.** The 3 GiB was the beauty plugin and
+the NVIDIA Broadcast SDK it loads — and both are instantiated by *sources in the
+scene*, not by the plugin being installed. A "safe mode" that disables
+third-party plugins does not help; only a scene without those sources does. The
+plugins directory was empty the entire time.
+
+Verified end-to-end at a **300 MiB free low-water mark** across 78 samples, no
+OOM, 40 s clip, 2560×1600 H.264 plus two AAC tracks.
+
+#### Speakers plus a single audio track produce comb filtering
+
+Recording both audio paths into one track sums two correlated copies of her
+voice: the clean one from desktop audio, and the one the microphone picks up
+from the speakers a few milliseconds later. The result sounds hollow.
+
+**Muting the mic during playback does not prevent this.** That setting applies to
+the pipeline's own VAD, so she does not trigger herself; the recorder captures
+the same endpoint independently and is unaffected.
+
+The fix is track separation — her voice on track 1, the microphone on track 2.
+Verified with per-track silence detection over a 40 s clip: track 1 is active
+only during her three replies and is **silent through both stretches of user
+speech**. The bleed stays on track 2, where it can be ducked in post.
+
+#### A muted microphone presents as a language-model bug
+
+Reported symptom: every input, however different, drew the same reply.
+
+The actual chain:
+
+```
+microphone mute tapped
+  -> endpoint returns digital silence (peak −90.3 dBFS = one 16-bit LSB)
+  -> VAD discards 52% of segments; survivors carry no signal
+  -> Whisper hallucinates fluent, plausible, entirely invented sentences
+  -> the 8B latches onto its own previous output and repeats it verbatim
+```
+
+Only the last link is visible in the transcript, and it is the only link that is
+not the cause.
+
+What resolved it: measuring the **audio endpoint the pipeline actually reads**,
+resolved by name, from a separate process — `mic-level.py` in this repository.
+Two independent readers both seeing silence ruled out device contention and
+proved the source was dead.
+
+| | Muted | After unmuting |
+|---|---|---|
+| Peak | −90.3 dBFS | −2.4 dBFS |
+| Noise floor | −96.9 dBFS | −89.4 dBFS |
+| **SNR** | **0.5 dB** | **71.3 dB** |
+| VAD `active`, mean | 668 ms (threshold 500) | 2830 ms |
+
+A real room with a condenser microphone at working gain sits around −60 to
+−70 dBFS when silent. **−96.9 dBFS is the 16-bit quantization floor**, which no
+room produces. That one number separates "gain too low" from "signal is dead",
+and the two need opposite fixes.
+
+Clearing the repetition needs a pipeline restart. The poisoned history lives in
+the model's context, so fixing the microphone alone does not stop it.
+
+> 📌 The recorder's level meter looked normal throughout. It shows a *post-fader
+> copy* of the same endpoint, so it says nothing about what the pipeline
+> receives — and once you have touched that fader, it is actively misleading.
+> Measure the endpoint, not the meter.
+
+**Do not ask the model whether your microphone is too quiet.** It never receives
+audio, only Whisper's text, so it has no way to know and will simply improvise an
+answer in character. The evidence is transcription accuracy: if Whisper returns
+your words verbatim, the level is fine regardless of what she says about it.
+
+Target: **peak −18 to −3 dBFS, SNR ≥ 20 dB.**
 
 ---
 

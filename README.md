@@ -110,6 +110,7 @@ this repository. More detail in [`voices/README.md`](voices/README.md).
 | [`start.ps1`](start.ps1) | Full parameter surface, called by `run.ps1` |
 | [`llama-swap.yaml`](llama-swap.yaml) | LLM config. **Edit the two paths inside** |
 | [`measure.py`](measure.py) | Latency extraction from the pipeline log |
+| [`mic-level.py`](mic-level.py) | **Measures the audio endpoint the pipeline actually reads.** Run this before believing any level meter |
 | [`voices/README.md`](voices/README.md) | How to make your reference clip, and the consent rules |
 | [`notes/stack.md`](notes/stack.md) | Component-by-component overview |
 | [`notes/build-decisions.md`](notes/build-decisions.md) | Every divergence from older tutorials, with evidence |
