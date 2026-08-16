@@ -645,6 +645,25 @@ so judge nothing from the first utterance. And **OBS cost 3066 MiB**, roughly 4�
 the 300–800 MB usually estimated — though most of that was a camera-beauty plugin
 (3 processes) and NVIDIA Broadcast (2), both optional.
 
+> **Update (Run 5):** that 3,066 MiB is what OBS cost *in the scene I was
+> running* — it included a webcam beauty filter and NVIDIA Broadcast. A clean
+> capture-only scene costs 183–281 MiB. Recording is roughly ten times cheaper
+> than this table implies; what was expensive was everything I had attached to
+> it. Full data in `notes/measurements.md`.
+>
+> **This does not change the 8B decision.** Even with recording at 0.3 GB, the
+> best idle floor §2 reaches leaves **13635 MiB free**, and the 14B stack needs
+> **14.6 GB** before the desktop is counted (§3). 14B was never going to fit.
+> The reason changes — from "I need 3 GB for the recorder" to "14B is over
+> budget on its own" — but the choice does not.
+
+This is the third time on this build that the expensive thing turned out to be
+the environment rather than the model: the desktop eating ~5 GB, display
+settings returning 3379 MiB where killing every closeable process returned 107,
+and now a beauty filter costing ten times what the recorder does. **You spend
+most of this build thinking you are competing with the model for VRAM. You are
+competing with your own environment.**
+
 ---
 
 ## 13. The five traps
