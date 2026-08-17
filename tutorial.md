@@ -155,12 +155,22 @@ wrong:
 | LLM weights | 8.5 GB | 5.7 GB |
 | Whisper + TTS + CUDA context | ~6.1 GB | ~6.1 GB |
 | Subtotal | 14.6 GB | 11.8 GB |
-| + desktop baseline (§2) | **~16.1 GB** | ~13.3 GB |
-| On a 16.3 GB card | **~200 MB left** | ~3 GB left |
+| + desktop baseline, measured (§2) | +2.3–2.6 GB | +2.3–2.6 GB |
+| On a 16.3 GB card | **16.9–17.2 GB — does not fit** | ~14.1–14.4 GB |
 
-14B loads and then leaves no room to *use* the machine — no screen recorder, no
-headroom for a lip-sync model later. And at a two-sentence reply cap, 8B and 14B
-are hard to tell apart by ear.
+**14B does not actually fit.** The card is 16.3 GB, and Windows is holding
+2.3–2.6 GB before a single model loads — that is the measured idle floor from §2,
+after display hygiene, and it could not be pushed lower. 14.6 GB of models on top
+of it is over budget by 0.6–0.9 GB.
+
+Guides that recommend 14B for a 16 GB card are quoting the sticker capacity, not
+what is left after the compositor has taken its share.
+
+The measured route agrees and is harsher: the 8B stack came in at **15593 MiB**
+loaded and warmed, with no screen recorder running. 14B Q4's weights are 2.8 GB
+heavier, which puts the same stack around 18.4 GB — roughly 2 GB past the card.
+
+And at a two-sentence reply cap, 8B and 14B are hard to tell apart by ear.
 
 Measured full-pipeline usage came out at **~15.5 GB with 380–385 MiB free**, and
 synthesis succeeded at that margin.
@@ -780,7 +790,7 @@ Upstream refactored on 2026-08-08.
 | Three patch files needed for Qwen3-TTS | **Native now** — `--tts qwen3` is the default |
 | llama-swap on 8080 | 8090 (Broadcast squats 8080) |
 | `--min_silence_ms` 500, tune it | **Inert** unless live transcription is disabled |
-| 16 GB → 14B Q4 | 8B Q5 — 14B leaves no usable headroom |
+| 16 GB → 14B Q4 | 8B Q5 — **14B does not fit** once the desktop's 2.3–2.6 GB is counted |
 
 Undocumented mechanisms no older tutorial mentions: **Smart Turn v3.2**, **live
 transcription** (trap 1), and **`local_audio_block_mic_during_playback`**.

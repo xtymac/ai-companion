@@ -61,7 +61,7 @@ Worth being honest about both, because the failures are the more useful half.
 
 | In the prompt | Reality today |
 |---|---|
-| `Qwen3-14B-Q4_K_M`, "the recommended 16GB config" | **8B Q5.** 14B loads and then leaves ~200 MB free — no room for a screen recorder, let alone anything else |
+| `Qwen3-14B-Q4_K_M`, "the recommended 16GB config" | **8B Q5. 14B does not fit at all.** 14.6 GB of models plus a measured 2.3–2.6 GB desktop floor is 16.9–17.2 GB on a 16.3 GB card. The "recommended 16GB config" is quoting sticker capacity |
 | "the 3 edits to `s2s_pipeline.py`" | The file moved to `src/speech_to_speech/` and the edits no longer apply |
 | Three patch files in `./mods/` | Only two are still needed. Qwen3-TTS is native now |
 | `melo` TTS for the smoke test | **Removed from upstream.** Use `facebookMMS` |

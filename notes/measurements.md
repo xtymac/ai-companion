@@ -6,6 +6,37 @@ CUDA sysmem fallback: **disabled** (clean OOM preferred over a silent 10× slowd
 
 ---
 
+## This file is the source of truth
+
+Every figure elsewhere is a copy. When a number here changes, the copies do not
+follow on their own, and a stale copy reads exactly like a measurement.
+
+**Before correcting any figure, list where it already lives.** Correcting one
+site and not the rest turns the correction itself into a new source of drift.
+The known copy sites:
+
+| Where | Note |
+|---|---|
+| `tutorial.md` | Headline table, VRAM-by-stage table, §3 model sizing, §14 summary |
+| `notes/stack.md` | Component table, latency table |
+| `notes/build-decisions.md` | Rationale for settled trade-offs |
+| `prompt-current.md` | Sizing table, changelog rows |
+| `prompt.md` | Analysis table only — **the prompt block is verbatim and never edited** |
+| `README.md` | Headline latency and total VRAM |
+| Published article, video description, pinned comment | Outside this repo, cannot be grepped |
+
+The last row is the dangerous one. A figure that has shipped in a video cannot be
+edited afterwards, so a correction has to reach the pinned comment and the
+article instead — and the pinned comment is itself easy to copy the original
+error into while writing it.
+
+Two errors have already propagated this way: a VRAM figure copied wrong into a
+planning doc and inherited downstream, and "14B fits but leaves no room", which
+was wrong in four files here plus the video and its own correction draft.
+**Take every number from this file, never from a document that quotes it.**
+
+---
+
 ## VRAM
 
 ### Run 1 — baseline hygiene

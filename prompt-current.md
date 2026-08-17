@@ -48,10 +48,12 @@ Older advice recommends 14B Q4 for 16 GB cards. I've measured and rejected it:
 | LLM weights | 8.5 GB | 5.7 GB |
 | Whisper + Qwen3-TTS + CUDA context | ~6.1 GB | ~6.1 GB |
 | Subtotal | **14.6 GB** | **11.8 GB** |
-| + Windows desktop baseline | **16.1 GB** | 13.3 GB |
-| My card | 16.3 GB — ~200 MB left | 16.3 GB — ~3 GB left |
+| + Windows desktop baseline, measured | +2.3–2.6 GB | +2.3–2.6 GB |
+| My card is 16.3 GB | **16.9–17.2 GB — does not fit** | ~14.1–14.4 GB |
 
-14B loads and then leaves no room to use the machine. I need that headroom to run a screen recorder, and later for a ~1.3 GB lip-sync model. At a two-sentence reply cap, 8B and 14B are hard to tell apart by ear.
+**14B does not actually fit.** The card is 16.3 GB and Windows is holding 2.3–2.6 GB before a single model loads — that is the measured idle floor after display hygiene, and it does not go lower. 14.6 GB of models on top is over budget by 0.6–0.9 GB. Guides recommending 14B for a 16 GB card are quoting sticker capacity, not what the compositor leaves you.
+
+At a two-sentence reply cap, 8B and 14B are hard to tell apart by ear anyway.
 
 **VRAM hygiene comes first.** Before anything loads, confirm `nvidia-smi` shows roughly 2.3 GB used. If it shows ~5 GB, the fix is display settings, not closing apps: single display, 2560×1600 @ 60 Hz, HDR off, NVIDIA overlay off. That's worth 3.3 GB; killing every closeable process was worth 107 MiB.
 
@@ -154,7 +156,7 @@ on screen.
 
 | Changed | Why |
 |---|---|
-| **`Qwen3-14B-Q4_K_M` → `Qwen3-8B-Q5_K_M`** | The biggest change. 14B was described in the video prompt as "the recommended 16GB config"; measured, it loads and leaves ~200 MB free — no room for a screen recorder or anything else. See the table above. |
+| **`Qwen3-14B-Q4_K_M` → `Qwen3-8B-Q5_K_M`** | The biggest change. 14B was described in the video prompt as "the recommended 16GB config". It is not: 14.6 GB of models plus a measured 2.3–2.6 GB desktop floor is 16.9–17.2 GB on a 16.3 GB card. **It does not fit** — 14B was never loaded on this machine, so treat that as arithmetic from measured component sizes, not a load test. See the table above. |
 | **Removed the three patch files** (`qwen3_tts_handler.py` plus the "3 edits to `s2s_pipeline.py`") | Upstream added native Qwen3-TTS before this build started. `--tts qwen3` is now the default, and the edits target a file that has moved to `src/speech_to_speech/`. Applying them would conflict with working code. |
 | **`--tts melo` → `--tts facebookMMS`** for the smoke test | melo was removed from upstream. The step itself is kept — it is still the right thing to do first. |
 | **`./tutorial.md (in Chinese)` → the English `tutorial.md` in this repo** | The original was written 2026-07-26; upstream refactored 2026-08-08. Roughly half its commands no longer exist. |

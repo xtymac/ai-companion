@@ -243,7 +243,10 @@ Revised after quantization turned out to be unavailable:
 ## 9. Other settled trade-offs
 
 - **LLM fixed at Qwen3-8B-Q5_K_M**, and not reverted to 14B regardless of spare
-  VRAM. The savings are reserved as headroom for screen recording and Phase 2.
+  VRAM. Not a headroom preference — **14B does not fit.** 14.6 GB of models plus
+  the measured 2.3–2.6 GB desktop floor is 16.9–17.2 GB on a 16.3 GB card. The
+  spare VRAM 8B leaves is then genuinely useful for screen recording and Phase 2,
+  but that is a consequence of the choice, not the reason for it.
 - **TTS uses `-Base`, not upstream's `-CustomVoice` default** — the workflow is
   cloning from a recorded reference, and only `-Base` clones.
 - **PyTorch 2.9.1+cu128**, not cu130 / torch 2.13. CUDA 12.8 is Blackwell's first
